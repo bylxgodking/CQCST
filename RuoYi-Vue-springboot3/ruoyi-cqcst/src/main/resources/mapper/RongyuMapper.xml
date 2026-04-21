@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cqcst.mapper.RongyuMapper">
+    
+    <resultMap type="Rongyu" id="RongyuResult">
+        <result property="id"    column="id"    />
+        <result property="leixing"    column="leixing"    />
+        <result property="jibie"    column="jibie"    />
+        <result property="mingcheng"    column="mingcheng"    />
+        <result property="chubanshe"    column="chubanshe"    />
+        <result property="riqi"    column="riqi"    />
+        <result property="beizhu"    column="beizhu"    />
+        <result property="fujian"    column="fujian"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="belongs"    column="belongs"    />
+        <result property="checkFlag"    column="check_flag"    />
+    </resultMap>
+
+    <sql id="selectRongyuVo">
+        select * from rongyu
+    </sql>
+
+    <sql id="scopeAndBelong">
+        AND EXISTS (
+        SELECT 1 FROM info_belongs b
+        WHERE b.info_id = rongyu.id
+        AND b.tablename = 'rongyu'
+        ${params.infoBelongScope}
+        <if test="params.deptId != null">
+            AND b.dept_id IN (SELECT dept_id FROM sys_dept WHERE dept_id = #{params.deptId} OR
+            FIND_IN_SET(#{params.deptId}, ancestors))
+        </if>
+        <if test="params.clazz != null">AND b.clazz LIKE concat('%', #{params.clazz},'%')</if>
+        <if test="params.name != null">AND b.name LIKE concat('%', #{params.name})</if>
+
+        <if test="params.sortFlag=='等于' and params.sort!=null">AND b.sort = #{params.sort}</if>
+        <if test="params.sortFlag=='小于' and params.sort!=null">AND b.sort &lt; #{params.sort}</if>
+        <if test="params.sortFlag=='大于' and params.sort!=null">AND b.sort &gt; #{params.sort}</if>
+        LIMIT 1
+        )
+    </sql>
+    
+    <select id="selectRongyuList" parameterType="Rongyu" resultMap="RongyuResult">
+        SELECT *
+        FROM rongyu
+        <where>
+            <include refid="scopeAndBelong"></include>
+            <if test="leixing != null  and leixing != ''">and leixing = #{leixing}</if>
+            <if test="jibie != null  and jibie != ''">and jibie = #{jibie}</if>
+            <if test="mingcheng != null  and mingcheng != ''">and mingcheng like concat('%', #{mingcheng}, '%')</if>
+            <if test="chubanshe != null  and chubanshe != ''">and chubanshe like concat('%', #{chubanshe}, '%')</if>
+            <if test="params.beginRiqi != null and params.beginRiqi != '' and params.endRiqi != null and params.endRiqi != ''">
+                and riqi between #{params.beginRiqi} and #{params.endRiqi}
+            </if>
+        </where>
+    </select>
+    
+    <select id="selectRongyuById" parameterType="Long" resultMap="RongyuResult">
+        <include refid="selectRongyuVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertRongyu" parameterType="Rongyu" useGeneratedKeys="true" keyProperty="id">
+        insert into rongyu
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="leixing != null and leixing != ''">leixing,</if>
+            <if test="jibie != null and jibie != ''">jibie,</if>
+            <if test="mingcheng != null and mingcheng != ''">mingcheng,</if>
+            <if test="chubanshe != null and chubanshe != ''">chubanshe,</if>
+            <if test="riqi != null">riqi,</if>
+            <if test="beizhu != null">beizhu,</if>
+            <if test="fujian != null">fujian,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="belongs != null">belongs,</if>
+            <if test="checkFlag != null">check_flag,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="leixing != null and leixing != ''">#{leixing},</if>
+            <if test="jibie != null and jibie != ''">#{jibie},</if>
+            <if test="mingcheng != null and mingcheng != ''">#{mingcheng},</if>
+            <if test="chubanshe != null and chubanshe != ''">#{chubanshe},</if>
+            <if test="riqi != null">#{riqi},</if>
+            <if test="beizhu != null">#{beizhu},</if>
+            <if test="fujian != null">#{fujian},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="belongs != null">#{belongs},</if>
+            <if test="checkFlag != null">#{checkFlag},</if>
+         </trim>
+    </insert>
+
+    <update id="updateRongyu" parameterType="Rongyu">
+        update rongyu
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="leixing != null and leixing != ''">leixing = #{leixing},</if>
+            <if test="jibie != null and jibie != ''">jibie = #{jibie},</if>
+            <if test="mingcheng != null and mingcheng != ''">mingcheng = #{mingcheng},</if>
+            <if test="chubanshe != null and chubanshe != ''">chubanshe = #{chubanshe},</if>
+            <if test="riqi != null">riqi = #{riqi},</if>
+            <if test="beizhu != null">beizhu = #{beizhu},</if>
+            <if test="fujian != null">fujian = #{fujian},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="belongs != null">belongs = #{belongs},</if>
+            <if test="checkFlag != null">check_flag = #{checkFlag},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteRongyuById" parameterType="Long">
+        delete from rongyu where id = #{id}
+    </delete>
+
+    <delete id="deleteRongyuByIds" parameterType="String">
+        delete from rongyu where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <update id="checkRongyuById">
+        update rongyu set check_flag = #{checkFlag} where id = #{id}
+    </update>
+
+    <update id="checkRongyuByIds">
+        update rongyu set check_flag = #{checkFlag} where id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+
+    <!-- 按荣誉类型统计（教师/学院）-->
+    <select id="countByLeixing" parameterType="Rongyu" resultType="map">
+        SELECT leixing AS name, COUNT(*) AS value
+        FROM rongyu
+        <where>
+            <include refid="scopeAndBelong"></include>
+            <if test="leixing!=null and leixing!=''">AND leixing = #{leixing}</if>
+            <if test="jibie!=null and jibie!=''">AND jibie = #{jibie}</if>
+            <if test="params.beginRiqi != null and params.beginRiqi != '' and params.endRiqi != null and params.endRiqi != ''">
+                AND riqi BETWEEN #{params.beginRiqi} AND #{params.endRiqi}
+            </if>
+            <if test="params.name != null and params.name != ''">
+                AND JSON_UNQUOTE(JSON_EXTRACT(belongs, '$[*].name')) LIKE concat('%', #{params.name}, '%')
+            </if>
+        </where>
+        GROUP BY leixing
+    </select>
+
+    <!-- 按荣誉级别统计（国家级/省级/学校级/学院级等）-->
+    <select id="countByJibie" parameterType="Rongyu" resultType="map">
+        SELECT jibie AS name, COUNT(*) AS value
+        FROM rongyu
+        <where>
+            <include refid="scopeAndBelong"></include>
+            <if test="leixing!=null and leixing!=''">AND leixing = #{leixing}</if>
+            <if test="jibie!=null and jibie!=''">AND jibie = #{jibie}</if>
+            <if test="params.beginRiqi != null and params.beginRiqi != '' and params.endRiqi != null and params.endRiqi != ''">
+                AND riqi BETWEEN #{params.beginRiqi} AND #{params.endRiqi}
+            </if>
+            <if test="params.name != null and params.name != ''">
+                AND JSON_UNQUOTE(JSON_EXTRACT(belongs, '$[*].name')) LIKE concat('%', #{params.name}, '%')
+            </if>
+        </where>
+        GROUP BY jibie
+    </select>
+
+    <!-- 按荣誉归属系部统计（解析belongsJSON中的department）-->
+    <select id="countByDepartment" parameterType="Rongyu" resultType="map">
+        SELECT deptName AS name, COUNT(*) AS value
+        FROM (
+        SELECT JSON_UNQUOTE(JSON_EXTRACT(belongs, '$[0].department')) AS deptName
+        FROM rongyu
+        <where>
+            <include refid="scopeAndBelong"></include>
+            AND belongs IS NOT NULL
+            <if test="leixing!=null and leixing!=''">AND leixing = #{leixing}</if>
+            <if test="jibie!=null and jibie!=''">AND jibie = #{jibie}</if>
+            <if test="params.beginRiqi != null and params.beginRiqi != '' and params.endRiqi != null and params.endRiqi != ''">
+                AND riqi BETWEEN #{params.beginRiqi} AND #{params.endRiqi}
+            </if>
+            <if test="params.name != null and params.name != ''">
+                AND JSON_UNQUOTE(JSON_EXTRACT(belongs, '$[*].name')) LIKE concat('%', #{params.name}, '%')
+            </if>
+        </where>
+        ) t
+        WHERE deptName!='' AND deptName IS NOT NULL
+        GROUP BY deptName
+    </select>
+
+    <!-- 按荣誉获得年份统计（适配柱状图/饼图，格式：YYYY）-->
+    <select id="countByYear" parameterType="Rongyu" resultType="map">
+        SELECT yearStr AS name, COUNT(*) AS value
+        FROM (
+        SELECT DATE_FORMAT(riqi, '%Y') AS yearStr
+        FROM rongyu
+        <where>
+            <include refid="scopeAndBelong"></include>
+            <if test="leixing!=null and leixing!=''">AND leixing = #{leixing}</if>
+            <if test="jibie!=null and jibie!=''">AND jibie = #{jibie}</if>
+            <if test="params.beginRiqi != null and params.beginRiqi != '' and params.endRiqi != null and params.endRiqi != ''">
+                AND riqi BETWEEN #{params.beginRiqi} AND #{params.endRiqi}
+            </if>
+            <if test="params.name != null and params.name != ''">
+                AND JSON_UNQUOTE(JSON_EXTRACT(belongs, '$[*].name')) LIKE concat('%', #{params.name}, '%')
+            </if>
+            AND riqi IS NOT NULL  <!-- 过滤日期为空的数据，避免统计异常 -->
+        </where>
+        ) t
+        GROUP BY yearStr
+        ORDER BY yearStr ASC  <!-- 按年份升序排列，前端图表展示更直观 -->
+    </select>
+</mapper>

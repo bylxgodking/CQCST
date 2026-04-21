@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cqcst.mapper.TaskRecipientMapper">
+    
+    <resultMap type="com.ruoyi.cqcst.domain.TaskRecipient" id="TaskRecipientResult">
+        <result property="recipientId"    column="recipient_id"    />
+        <result property="taskId"    column="task_id"    />
+        <result property="recipientType"    column="recipient_type"    />
+        <result property="recipientIdValue"    column="recipient_id_value"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectTaskRecipientVo">
+        select recipient_id, task_id, recipient_type, recipient_id_value, create_time
+        from task_recipient
+    </sql>
+
+    <select id="selectTaskRecipientsByTaskId" parameterType="java.lang.Long" resultMap="TaskRecipientResult">
+        <include refid="selectTaskRecipientVo"/>
+        where task_id = #{taskId}
+    </select>
+
+    <insert id="insertTaskRecipient" parameterType="com.ruoyi.cqcst.domain.TaskRecipient" useGeneratedKeys="true" keyProperty="recipientId">
+        insert into task_recipient
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="taskId != null">task_id,</if>
+            <if test="recipientType != null">recipient_type,</if>
+            <if test="recipientIdValue != null">recipient_id_value,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="taskId != null">#{taskId},</if>
+            <if test="recipientType != null">#{recipientType},</if>
+            <if test="recipientIdValue != null">#{recipientIdValue},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <insert id="batchInsertTaskRecipients" parameterType="java.util.List">
+        insert into task_recipient (task_id, recipient_type, recipient_id_value, create_time)
+        values
+        <foreach item="item" collection="list" separator=",">
+            (#{item.taskId}, #{item.recipientType}, #{item.recipientIdValue}, #{item.createTime})
+        </foreach>
+    </insert>
+
+    <delete id="deleteTaskRecipientsByTaskId" parameterType="java.lang.Long">
+        delete from task_recipient where task_id = #{taskId}
+    </delete>
+</mapper>

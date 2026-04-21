@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cqcst.mapper.LunwenMapper">
+
+    <resultMap type="Lunwen" id="LunwenResult">
+        <result property="id" column="id"/>
+        <result property="leixing" column="leixing"/>
+        <result property="fangxiang" column="fangxiang"/>
+        <result property="dengji" column="dengji"/>
+        <result property="mingcheng" column="mingcheng"/>
+        <result property="qikan" column="qikan"/>
+        <result property="qishu" column="qishu"/>
+        <result property="kanhao" column="kanhao"/>
+        <result property="jiansuohao" column="jiansuohao"/>
+        <result property="riqi" column="riqi"/>
+        <result property="beizhu" column="beizhu"/>
+        <result property="fujian" column="fujian"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="belongs" column="belongs"/>
+        <result property="checkFlag"    column="check_flag"    />
+    </resultMap>
+
+    <sql id="selectLunwenVo">
+        select * from lunwen
+    </sql>
+
+    <sql id="scopeAndBelong">
+        AND EXISTS (
+        SELECT 1 FROM info_belongs b
+        WHERE b.info_id = lunwen.id
+        AND b.tablename = 'lunwen'
+        ${params.infoBelongScope}
+        <if test="params.deptId != null">
+            AND b.dept_id IN (SELECT dept_id FROM sys_dept WHERE dept_id = #{params.deptId} OR
+            FIND_IN_SET(#{params.deptId}, ancestors))
+        </if>
+        <if test="params.clazz != null">AND b.clazz LIKE concat('%', #{params.clazz},'%')</if>
+        <if test="params.name != null">AND b.name LIKE concat('%', #{params.name})</if>
+
+        <if test="params.sortFlag=='等于' and params.sort!=null">AND b.sort = #{params.sort}</if>
+        <if test="params.sortFlag=='小于' and params.sort!=null">AND b.sort &lt; #{params.sort}</if>
+        <if test="params.sortFlag=='大于' and params.sort!=null">AND b.sort &gt; #{params.sort}</if>
+        LIMIT 1
+        )
+    </sql>
+
+    <select id="selectLunwenList" parameterType="Lunwen" resultMap="LunwenResult">
+        <include refid="selectLunwenVo"/>
+        <where>
+            <include refid="scopeAndBelong"></include>
+            <if test="leixing != null  and leixing != ''">and leixing = #{leixing}</if>
+            <if test="fangxiang != null  and fangxiang != ''">and fangxiang = #{fangxiang}</if>
+            <if test="dengji != null  and dengji != ''">and dengji = #{dengji}</if>
+            <if test="mingcheng != null  and mingcheng != ''">and mingcheng like concat('%', #{mingcheng}, '%')</if>
+            <if test="qikan != null  and qikan != ''">and qikan like concat('%', #{qikan}, '%')</if>
+            <if test="params.beginRiqi != null and params.beginRiqi != '' and params.endRiqi != null and params.endRiqi != ''">
+                and riqi between #{params.beginRiqi} and #{params.endRiqi}
+            </if>
+            <if test="params.beginRiqi != null and params.beginRiqi != '' and params.endRiqi != null and params.endRiqi != ''">
+                and riqi between #{params.beginRiqi} and #{params.endRiqi}
+            </if>
+            <if test="params.clazz != null and params.clazz != ''">and JSON_SEARCH(belongs, 'one', #{params.clazz},
+                NULL, '$[*].clazz') IS NOT NULL
+            </if>
+            <if test="params.name != null and params.name != ''">and JSON_UNQUOTE(JSON_EXTRACT(belongs, '$[*].name'))
+                LIKE concat('%', #{params.name}, '%')
+            </if>
+        </where>
+    </select>
+
+    <select id="selectLunwenById" parameterType="Long" resultMap="LunwenResult">
+        <include refid="selectLunwenVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertLunwen" parameterType="Lunwen" useGeneratedKeys="true" keyProperty="id">
+        insert into lunwen
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="leixing != null and leixing != ''">leixing,</if>
+            <if test="fangxiang != null and fangxiang != ''">fangxiang,</if>
+            <if test="dengji != null and dengji != ''">dengji,</if>
+            <if test="mingcheng != null and mingcheng != ''">mingcheng,</if>
+            <if test="qikan != null and qikan != ''">qikan,</if>
+            <if test="qishu != null and qishu != ''">qishu,</if>
+            <if test="kanhao != null and kanhao != ''">kanhao,</if>
+            <if test="jiansuohao != null">jiansuohao,</if>
+            <if test="riqi != null">riqi,</if>
+            <if test="beizhu != null">beizhu,</if>
+            <if test="fujian != null">fujian,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="belongs != null">belongs,</if>
+            <if test="checkFlag != null">check_flag,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="leixing != null and leixing != ''">#{leixing},</if>
+            <if test="fangxiang != null and fangxiang != ''">#{fangxiang},</if>
+            <if test="dengji != null and dengji != ''">#{dengji},</if>
+            <if test="mingcheng != null and mingcheng != ''">#{mingcheng},</if>
+            <if test="qikan != null and qikan != ''">#{qikan},</if>
+            <if test="qishu != null and qishu != ''">#{qishu},</if>
+            <if test="kanhao != null and kanhao != ''">#{kanhao},</if>
+            <if test="jiansuohao != null">#{jiansuohao},</if>
+            <if test="riqi != null">#{riqi},</if>
+            <if test="beizhu != null">#{beizhu},</if>
+            <if test="fujian != null">#{fujian},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="belongs != null">#{belongs},</if>
+            <if test="checkFlag != null">#{checkFlag},</if>
+        </trim>
+    </insert>
+
+    <update id="updateLunwen" parameterType="Lunwen">
+        update lunwen
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="leixing != null and leixing != ''">leixing = #{leixing},</if>
+            <if test="fangxiang != null and fangxiang != ''">fangxiang = #{fangxiang},</if>
+            <if test="dengji != null and dengji != ''">dengji = #{dengji},</if>
+            <if test="mingcheng != null and mingcheng != ''">mingcheng = #{mingcheng},</if>
+            <if test="qikan != null and qikan != ''">qikan = #{qikan},</if>
+            <if test="qishu != null and qishu != ''">qishu = #{qishu},</if>
+            <if test="kanhao != null and kanhao != ''">kanhao = #{kanhao},</if>
+            <if test="jiansuohao != null">jiansuohao = #{jiansuohao},</if>
+            <if test="riqi != null">riqi = #{riqi},</if>
+            <if test="beizhu != null">beizhu = #{beizhu},</if>
+            <if test="fujian != null">fujian = #{fujian},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="belongs != null">belongs = #{belongs},</if>
+            <if test="checkFlag != null">check_flag = #{checkFlag},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteLunwenById" parameterType="Long">
+        delete
+        from lunwen
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteLunwenByIds" parameterType="String">
+        delete from lunwen where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <update id="checkLunwenById">
+        update lunwen set check_flag = #{checkFlag} where id = #{id}
+    </update>
+
+    <update id="checkLunwenByIds">
+        update lunwen set check_flag = #{checkFlag} where id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <!-- 按论文方向统计 -->
+    <select id="countByFangxiang" parameterType="Lunwen" resultType="map">
+        SELECT fangxiang AS name, COUNT(*) AS value
+        FROM lunwen
+        <where>
+            <include refid="scopeAndBelong"></include>
+            <if test="fangxiang!=null and fangxiang!=''">AND fangxiang = #{fangxiang}</if>
+            <if test="dengji!=null and dengji!=''">AND dengji = #{dengji}</if>
+            <if test="params.beginRiqi != null and params.beginRiqi != '' and params.endRiqi != null and params.endRiqi != ''">
+                AND riqi BETWEEN #{beginTime} AND #{endTime}
+            </if>
+            <if test="params.name != null and params.name != ''">and JSON_UNQUOTE(JSON_EXTRACT(belongs, '$[*].name'))
+                LIKE concat('%', #{params.name}, '%')
+            </if>
+        </where>
+        GROUP BY fangxiang
+    </select>
+
+    <!-- 按论文等级统计 -->
+    <select id="countByDengji" parameterType="Lunwen" resultType="map">
+        SELECT dengji AS name, COUNT(*) AS value
+        FROM lunwen
+        <where>
+            <include refid="scopeAndBelong"></include>
+            <if test="fangxiang!=null and fangxiang!=''">AND fangxiang = #{fangxiang}</if>
+            <if test="dengji!=null and dengji!=''">AND dengji = #{dengji}</if>
+            <if test="params.beginRiqi != null and params.beginRiqi != '' and params.endRiqi != null and params.endRiqi != ''">
+                AND riqi BETWEEN #{beginTime} AND #{endTime}
+            </if>
+            <if test="params.name != null and params.name != ''">and JSON_UNQUOTE(JSON_EXTRACT(belongs, '$[*].name'))
+                LIKE concat('%', #{params.name}, '%')
+            </if>
+        </where>
+        GROUP BY dengji
+    </select>
+
+    <!-- 按成果归属系部统计 -->
+    <select id="countByDepartment" parameterType="Lunwen" resultType="map">
+        SELECT deptName AS name, COUNT(*) AS value
+        FROM (
+        SELECT JSON_UNQUOTE(JSON_EXTRACT(belongs, '$[0].department')) AS deptName
+        FROM lunwen
+        <where>
+            <include refid="scopeAndBelong"></include>
+            AND belongs IS NOT NULL
+            <if test="fangxiang!=null and fangxiang!=''">AND fangxiang = #{fangxiang}</if>
+            <if test="dengji!=null and dengji!=''">AND dengji = #{dengji}</if>
+            <if test="params.beginRiqi != null and params.beginRiqi != '' and params.endRiqi != null and params.endRiqi != ''">
+                AND riqi BETWEEN #{beginTime} AND #{endTime}
+            </if>
+            <if test="params.name != null and params.name != ''">and JSON_UNQUOTE(JSON_EXTRACT(belongs, '$[*].name'))
+                LIKE concat('%', #{params.name}, '%')
+            </if>
+        </where>
+        ) t
+        WHERE deptName!='' AND deptName IS NOT NULL
+        GROUP BY deptName
+    </select>
+
+    <!-- 按发表月份统计（折线图） -->
+    <select id="countByMonth" parameterType="Lunwen" resultType="map">
+        SELECT monthStr AS name, COUNT(*) AS value
+        FROM (
+        SELECT DATE_FORMAT(riqi, '%Y-%m') AS monthStr
+        FROM lunwen
+        <where>
+            <include refid="scopeAndBelong"></include>
+            <if test="fangxiang!=null and fangxiang!=''">AND fangxiang = #{fangxiang}</if>
+            <if test="dengji!=null and dengji!=''">AND dengji = #{dengji}</if>
+            <if test="params.beginRiqi != null and params.beginRiqi != '' and params.endRiqi != null and params.endRiqi != ''">
+                AND riqi BETWEEN #{beginTime} AND #{endTime}
+            </if>
+            <if test="params.name != null and params.name != ''">and JSON_UNQUOTE(JSON_EXTRACT(belongs, '$[*].name'))
+                LIKE concat('%', #{params.name}, '%')
+            </if>
+        </where>
+        ) t
+        GROUP BY monthStr
+        ORDER BY monthStr ASC
+    </select>
+</mapper>

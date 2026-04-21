@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cqcst.mapper.TeacherMapper">
+
+    <resultMap type="TeacherDetail" id="TeacherDetailResult">
+        <result property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="deptName" column="dept_name"/>
+        <result property="deptNames" column="dept_names"/>
+        <result property="birthday" column="birthday"/>
+        <result property="entrytime" column="entrytime"/>
+        <result property="degree" column="degree"/>
+        <result property="title" column="title"/>
+        <result property="isEngineer" column="isEngineer"/>
+
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="userName" column="user_name"/>
+        <result property="nickName" column="nick_name"/>
+        <result property="phonenumber" column="phonenumber"/>
+        <result property="sex" column="sex"/>
+    </resultMap>
+
+    <resultMap type="Teacher" id="TeacherResult">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="birthday" column="birthday"/>
+        <result property="title" column="title"/>
+        <result property="entrytime" column="entrytime"/>
+        <result property="degree" column="degree"/>
+        <result property="isEngineer" column="isEngineer"/>
+    </resultMap>
+
+    <sql id="selectTeacherVo">
+        select teacher.id,
+               teacher.user_id,
+               teacher.birthday,
+               teacher.title,
+               teacher.entrytime,
+               teacher.degree,
+               teacher.isEngineer,
+               sys_user.create_by,
+               sys_user.create_time,
+               sys_user.update_by,
+               sys_user.update_time,
+               sys_user.user_name,
+               sys_user.nick_name,
+               sys_user.phonenumber,
+               sys_user.sex,
+               sys_user.avatar,
+               sys_dept.dept_id,
+               sys_dept.dept_name,
+               sys_dept.dept_names
+        from teacher
+                 join sys_user on teacher.user_id = sys_user.user_id
+                 join sys_dept on sys_user.dept_id = sys_dept.dept_id
+    </sql>
+
+    <select id="selectTeacherList" parameterType="TeacherDetail" resultMap="TeacherDetailResult">
+        <include refid="selectTeacherVo"/>
+        <where>
+            <if test="deptId != null">
+                and (sys_dept.dept_id = #{deptId} OR sys_dept.ancestors LIKE CONCAT('%', #{deptId}, '%'))
+            </if>
+            <if test="params.beginBirthday != null and params.beginBirthday != '' and params.endBirthday != null and params.endEntrytime != ''">
+                and teacher.birthday between #{params.beginBirthday} and #{params.endBirthday}
+            </if>
+            <if test="params.beginEntrytime != null and params.beginEntrytime != '' and params.endEntrytime != null and params.endEntrytime != ''">
+                and teacher.entrytime between #{params.beginEntrytime} and #{params.endEntrytime}
+            </if>
+            <if test="degree != null and degree != ''">
+                and teacher.degree = #{degree}
+            </if>
+            <if test="title != null and title != ''">
+                and teacher.title = #{title}
+            </if>
+            <if test="isEngineer != null ">
+                and teacher.is_engineer = #{isEngineer}
+            </if>
+            ${params.dataScope}
+        </where>
+    </select>
+
+    <!--selectTeacherById-->
+    <select id="selectTeacherById" parameterType="Long" resultMap="TeacherResult">
+        <include refid="selectTeacherVo"/>
+        where teacher.id = #{id}
+    </select>
+
+    <select id="selectTeacherByUserId" parameterType="Long" resultMap="TeacherResult">
+        select *
+        from teacher
+        where user_id = #{userId}
+    </select>
+
+    <!--    根据工号或姓名查询教师信息-->
+    <select id="selectTeacherByNameOrUsername" parameterType="String" resultType="UserVo">
+        select teacher.user_id     as userId,
+               sys_user.user_name  as username,
+               sys_user.nick_name  as name,
+               sys_dept.dept_id    as deptId,
+               sys_dept.dept_names as deptNames
+        from teacher
+                 join sys_user on teacher.user_id = sys_user.user_id
+                 join sys_dept on sys_user.dept_id = sys_dept.dept_id
+        where sys_user.nick_name = #{nameOrUsername}
+           or sys_user.user_name = #{nameOrUsername}
+    </select>
+
+    <insert id="insertTeacher" parameterType="Teacher" useGeneratedKeys="true" keyProperty="id">
+        insert into teacher
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="birthday != null">birthday,</if>
+            <if test="entrytime != null">entrytime,</if>
+            <if test="degree != null and degree != ''">degree,</if>
+            <if test="title != null and title != ''">title,</if>
+            <if test="isEngineer != null">isEngineer,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="birthday != null">#{birthday},</if>
+            <if test="entrytime != null">#{entrytime},</if>
+            <if test="degree != null and degree != ''">#{degree},</if>
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="isEngineer != null">#{isEngineer},</if>
+        </trim>
+    </insert>
+
+    <update id="updateTeacher" parameterType="Teacher">
+        update teacher
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="birthday != null">birthday = #{birthday},</if>
+            <if test="entrytime != null">entrytime = #{entrytime},</if>
+            <if test="degree != null and degree != ''">degree = #{degree},</if>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="isEngineer != null">isEngineer = #{isEngineer},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteTeacherById" parameterType="Long">
+        delete
+        from teacher
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteTeacherByIds" parameterType="String">
+        delete from teacher where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 按职称统计 -->
+    <select id="countByTitle" resultType="java.util.Map">
+        select
+        title AS name, COUNT(*) AS value
+        from teacher
+        join sys_user on teacher.user_id = sys_user.user_id
+        join sys_dept on sys_user.dept_id = sys_dept.dept_id
+        <where>
+            <if test="deptId != null">
+                and (sys_dept.dept_id = #{deptId} OR sys_dept.ancestors LIKE CONCAT('%', #{deptId}, '%'))
+            </if>
+            ${params.dataScope}
+        </where>
+        GROUP BY title
+    </select>
+
+    <!-- 按学历统计 -->
+    <select id="countByDegree" resultType="java.util.Map">
+        select
+        degree AS name, COUNT(*) AS value
+        from teacher
+        join sys_user on teacher.user_id = sys_user.user_id
+        join sys_dept on sys_user.dept_id = sys_dept.dept_id
+        <where>
+            <if test="deptId != null">
+                and (sys_dept.dept_id = #{deptId} OR sys_dept.ancestors LIKE CONCAT('%', #{deptId}, '%'))
+            </if>
+            ${params.dataScope}
+        </where>
+        GROUP BY degree
+    </select>
+
+    <!-- 按双师型统计 -->
+    <select id="countByIsEngineer" resultType="java.util.Map">
+        select
+        case when isEngineer = 1 then '双师型' else '非双师型' end as name,
+        COUNT(*) AS value
+        from teacher
+        join sys_user on teacher.user_id = sys_user.user_id
+        join sys_dept on sys_user.dept_id = sys_dept.dept_id
+        <where>
+            <if test="deptId != null">
+                and (sys_dept.dept_id = #{deptId} OR sys_dept.ancestors LIKE CONCAT('%', #{deptId}, '%'))
+            </if>
+            ${params.dataScope}
+        </where>
+        GROUP BY isEngineer
+    </select>
+
+    <!-- 按入职年限统计：<3年  3-5年  >5年 (兼容 only_full_group_by) -->
+    <select id="countByEntryYear" resultType="java.util.Map">
+        select
+        case
+        when TIMESTAMPDIFF(YEAR, teacher.entrytime, CURDATE()) &lt; 3 then '&lt;3年'
+        when TIMESTAMPDIFF(YEAR, teacher.entrytime, CURDATE()) between 3 and 5 then '3~5年'
+        else '&gt;5年'
+        end as name,
+        count(*) as value
+        from teacher
+        join sys_user on teacher.user_id = sys_user.user_id
+        join sys_dept on sys_user.dept_id = sys_dept.dept_id
+        <where>
+            teacher.entrytime is not null
+            <if test="deptId != null">
+                and (sys_dept.dept_id = #{deptId} or sys_dept.ancestors like concat('%', #{deptId}, '%'))
+            </if>
+            ${params.dataScope}
+        </where>
+        group by name
+    </select>
+</mapper>

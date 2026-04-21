@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cqcst.mapper.ZhuanliMapper">
+    
+    <resultMap type="Zhuanli" id="ZhuanliResult">
+        <result property="id"    column="id"    />
+        <result property="leixing"    column="leixing"    />
+        <result property="xiangmu"    column="xiangmu"    />
+        <result property="zhengshu"    column="zhengshu"    />
+        <result property="riqi"    column="riqi"    />
+        <result property="beizhu"    column="beizhu"    />
+        <result property="fujian"    column="fujian"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="belongs"    column="belongs"    />
+        <result property="checkFlag"    column="check_flag"    />
+    </resultMap>
+
+    <sql id="selectZhuanliVo">
+        select * from zhuanli
+    </sql>
+
+    <sql id="scopeAndBelong">
+        AND EXISTS (
+        SELECT 1 FROM info_belongs b
+        WHERE b.info_id = zhuanli.id
+        AND b.tablename = 'zhuanli'
+        ${params.infoBelongScope}
+        <if test="params.deptId != null">
+            AND b.dept_id IN (SELECT dept_id FROM sys_dept WHERE dept_id = #{params.deptId} OR
+            FIND_IN_SET(#{params.deptId}, ancestors))
+        </if>
+        <if test="params.clazz != null">AND b.clazz LIKE concat('%', #{params.clazz},'%')</if>
+        <if test="params.name != null">AND b.name LIKE concat('%', #{params.name})</if>
+
+        <if test="params.sortFlag=='等于' and params.sort!=null">AND b.sort = #{params.sort}</if>
+        <if test="params.sortFlag=='小于' and params.sort!=null">AND b.sort &lt; #{params.sort}</if>
+        <if test="params.sortFlag=='大于' and params.sort!=null">AND b.sort &gt; #{params.sort}</if>
+        LIMIT 1
+        )
+    </sql>
+
+    <select id="selectZhuanliList" parameterType="Zhuanli" resultMap="ZhuanliResult">
+        <include refid="selectZhuanliVo"/>
+        <where>
+            <include refid="scopeAndBelong"></include>
+            <if test="leixing != null  and leixing != ''"> and leixing = #{leixing}</if>
+            <if test="xiangmu != null  and xiangmu != ''"> and xiangmu like concat('%', #{xiangmu}, '%')</if>
+            <if test="params.beginRiqi != null and params.beginRiqi != '' and params.endRiqi != null and params.endRiqi != ''"> and riqi between #{params.beginRiqi} and #{params.endRiqi}</if>
+            <if test="params.clazz != null and params.clazz != ''"> and JSON_SEARCH(belongs, 'one', #{params.clazz}, NULL, '$[*].clazz') IS NOT NULL</if>
+            <if test="params.name != null and params.name != ''"> and JSON_SEARCH(belongs, 'one', concat('%', #{params.name}, '%'), null, '$[*].name') IS NOT NULL</if>
+        </where>
+    </select>
+
+    <select id="selectZhuanliById" parameterType="Long" resultMap="ZhuanliResult">
+        <include refid="selectZhuanliVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertZhuanli" parameterType="Zhuanli" useGeneratedKeys="true" keyProperty="id">
+        insert into zhuanli
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="leixing != null and leixing != ''">leixing,</if>
+            <if test="xiangmu != null and xiangmu != ''">xiangmu,</if>
+            <if test="zhengshu != null and zhengshu != ''">zhengshu,</if>
+            <if test="riqi != null and riqi != ''">riqi,</if>
+            <if test="beizhu != null">beizhu,</if>
+            <if test="fujian != null">fujian,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="belongs != null">belongs,</if>
+            <if test="checkFlag != null">check_flag,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="leixing != null and leixing != ''">#{leixing},</if>
+            <if test="xiangmu != null and xiangmu != ''">#{xiangmu},</if>
+            <if test="zhengshu != null and zhengshu != ''">#{zhengshu},</if>
+            <if test="riqi != null and riqi != ''">#{riqi},</if>
+            <if test="beizhu != null">#{beizhu},</if>
+            <if test="fujian != null">#{fujian},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="belongs != null">#{belongs},</if>
+            <if test="checkFlag != null">#{checkFlag},</if>
+         </trim>
+    </insert>
+
+    <update id="updateZhuanli" parameterType="Zhuanli">
+        update zhuanli
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="leixing != null and leixing != ''">leixing = #{leixing},</if>
+            <if test="xiangmu != null and xiangmu != ''">xiangmu = #{xiangmu},</if>
+            <if test="zhengshu != null and zhengshu != ''">zhengshu = #{zhengshu},</if>
+            <if test="riqi != null and riqi != ''">riqi = #{riqi},</if>
+            <if test="beizhu != null">beizhu = #{beizhu},</if>
+            <if test="fujian != null">fujian = #{fujian},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="belongs != null">belongs = #{belongs},</if>
+            <if test="checkFlag != null">check_flag = #{checkFlag},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteZhuanliById" parameterType="Long">
+        delete from zhuanli where id = #{id}
+    </delete>
+
+    <delete id="deleteZhuanliByIds" parameterType="String">
+        delete from zhuanli where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <update id="checkZhuanliById">
+        update zhuanli set check_flag = #{checkFlag} where id = #{id}
+    </update>
+
+    <update id="checkZhuanliByIds">
+        update zhuanli set check_flag = #{checkFlag} where id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+
+    <!-- 按学院 -->
+    <select id="countByCollege" parameterType="Zhuanli" resultType="map">
+        SELECT b.department AS name, COUNT(*) AS value
+        FROM zhuanli
+        JOIN info_belongs b ON zhuanli.id = b.info_id AND b.tablename = 'zhuanli'
+        <where>
+            <include refid="scopeAndBelong"/>
+            <if test="leixing != null and leixing!=''">AND leixing = #{leixing}</if>
+            <if test="params.beginRiqi != null and params.beginRiqi != '' and params.endRiqi != null and params.endRiqi != ''">
+                AND riqi BETWEEN #{params.beginRiqi} AND #{params.endRiqi}
+            </if>
+        </where>
+        GROUP BY b.department
+    </select>
+
+    <!-- 按系部 -->
+    <select id="countByDept" parameterType="Zhuanli" resultType="map">
+        SELECT b.department AS name, COUNT(DISTINCT b.info_id) AS value
+        FROM zhuanli
+        JOIN info_belongs b ON zhuanli.id = b.info_id AND b.tablename = 'zhuanli'
+        <where>
+            <include refid="scopeAndBelong"/>
+            <if test="leixing != null and leixing!=''">AND leixing = #{leixing}</if>
+            <if test="params.beginRiqi != null and params.beginRiqi != '' and params.endRiqi != null and params.endRiqi != ''">
+                AND riqi BETWEEN #{params.beginRiqi} AND #{params.endRiqi}
+            </if>
+        </where>
+        GROUP BY b.department
+    </select>
+
+    <!-- 按类型 -->
+    <select id="countByType" parameterType="Zhuanli" resultType="map">
+        SELECT leixing AS name, COUNT(*) AS value
+        FROM zhuanli
+        <where>
+            <include refid="scopeAndBelong"></include>
+            <if test="leixing!=null and leixing!=''">AND leixing = #{leixing}</if>
+            <if test="params.beginRiqi != null and params.beginRiqi != '' and params.endRiqi != null and params.endRiqi != ''">
+                AND riqi BETWEEN #{params.beginRiqi} AND #{params.endRiqi}
+            </if>
+        </where>
+        GROUP BY leixing
+    </select>
+
+    <!-- 按年份 -->
+    <select id="countByYear" parameterType="Zhuanli" resultType="map">
+        SELECT yearStr AS name, COUNT(*) AS value
+        FROM (
+        SELECT DATE_FORMAT(riqi, '%Y') AS yearStr
+        FROM zhuanli
+        <where>
+            <include refid="scopeAndBelong"></include>
+            <if test="leixing!=null and leixing!=''">AND leixing = #{leixing}</if>
+            <if test="params.beginRiqi != null and params.beginRiqi != '' and params.endRiqi != null and params.endRiqi != ''">
+                AND riqi BETWEEN #{params.beginRiqi} AND #{params.endRiqi}
+            </if>
+            AND riqi IS NOT NULL  <!-- 过滤日期为空的数据，避免统计异常 -->
+        </where>
+        ) t
+        GROUP BY yearStr
+        ORDER BY yearStr ASC  <!-- 按年份升序排列，前端图表展示更直观 -->
+    </select>
+</mapper>

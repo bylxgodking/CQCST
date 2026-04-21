@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cqcst.mapper.TaskWarningMapper">
+    
+    <resultMap type="com.ruoyi.cqcst.domain.TaskWarning" id="TaskWarningResult">
+        <result property="warningId"    column="warning_id"    />
+        <result property="taskId"    column="task_id"    />
+        <result property="warningType"    column="warning_type"    />
+        <result property="warningTime"    column="warning_time"    />
+        <result property="status"    column="status"    />
+    </resultMap>
+
+    <sql id="selectTaskWarningVo">
+        select warning_id, task_id, warning_type, warning_time, status
+        from task_warning
+    </sql>
+
+    <select id="selectTaskWarningList" parameterType="com.ruoyi.cqcst.domain.TaskWarning" resultMap="TaskWarningResult">
+        <include refid="selectTaskWarningVo"/>
+        <where>
+            <if test="taskId != null">and task_id = #{taskId}</if>
+            <if test="warningType != null and warningType != ''">and warning_type = #{warningType}</if>
+            <if test="status != null and status != ''">and status = #{status}</if>
+        </where>
+        order by warning_time desc
+    </select>
+
+    <insert id="insertTaskWarning" parameterType="com.ruoyi.cqcst.domain.TaskWarning" useGeneratedKeys="true" keyProperty="warningId">
+        insert into task_warning
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="taskId != null">task_id,</if>
+            <if test="warningType != null">warning_type,</if>
+            <if test="warningTime != null">warning_time,</if>
+            <if test="status != null">status,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="taskId != null">#{taskId},</if>
+            <if test="warningType != null">#{warningType},</if>
+            <if test="warningTime != null">#{warningTime},</if>
+            <if test="status != null">#{status},</if>
+        </trim>
+    </insert>
+
+    <insert id="batchInsertTaskWarnings" parameterType="java.util.List">
+        insert into task_warning (task_id, warning_type, warning_time, status)
+        values
+        <foreach item="item" collection="list" separator=",">
+            (#{item.taskId}, #{item.warningType}, #{item.warningTime}, #{item.status})
+        </foreach>
+    </insert>
+
+    <update id="updateTaskWarningStatus" parameterType="com.ruoyi.cqcst.domain.TaskWarning">
+        update task_warning
+        set status = #{status}
+        where task_id = #{taskId}
+    </update>
+
+    <delete id="deleteTaskWarningsByTaskId" parameterType="java.lang.Long">
+        delete from task_warning where task_id = #{taskId}
+    </delete>
+</mapper>

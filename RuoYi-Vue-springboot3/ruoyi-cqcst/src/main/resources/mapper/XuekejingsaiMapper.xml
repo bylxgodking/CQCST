@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cqcst.mapper.XuekejingsaiMapper">
+
+    <resultMap type="Xuekejingsai" id="XuekejingsaiResult">
+        <result property="id" column="id"/>
+        <result property="leixing" column="leixing"/>
+        <result property="jibie" column="jibie"/>
+        <result property="jingsaimingcheng" column="jingsaimingcheng"/>
+        <result property="jiangxiangmingcheng" column="jiangxiangmingcheng"/>
+        <result property="banjiangdanwei" column="banjiangdanwei"/>
+        <result property="riqi" column="riqi"/>
+        <result property="beizhu" column="beizhu"/>
+        <result property="fujian" column="fujian"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="belongsTech" column="belongs_tech"/>
+        <result property="belongsStu" column="belongs_stu"/>
+        <result property="checkFlag"    column="check_flag"    />
+    </resultMap>
+
+    <sql id="selectXuekejingsaiVo">
+        select * from xuekejingsai
+    </sql>
+
+    <sql id="scopeAndBelong">
+        AND EXISTS (
+        SELECT 1 FROM info_belongs b
+        WHERE b.info_id = xuekejingsai.id
+        AND b.tablename = 'xuekejingsai'
+        ${params.infoBelongScope}
+        <if test="params.deptId != null">
+            AND b.dept_id IN (SELECT dept_id FROM sys_dept WHERE dept_id = #{params.deptId} OR
+            FIND_IN_SET(#{params.deptId}, ancestors))
+        </if>
+        <if test="params.clazz != null">AND b.clazz LIKE concat('%', #{params.clazz},'%')</if>
+        <if test="params.name != null">AND b.name LIKE concat('%', #{params.name},'%')</if>
+
+        <if test="params.sortFlag=='等于' and params.sort!=null">AND b.sort = #{params.sort}</if>
+        <if test="params.sortFlag=='小于' and params.sort!=null">AND b.sort &lt; #{params.sort}</if>
+        <if test="params.sortFlag=='大于' and params.sort!=null">AND b.sort &gt; #{params.sort}</if>
+        LIMIT 1
+        )
+    </sql>
+
+    <select id="selectXuekejingsaiList" parameterType="Xuekejingsai" resultMap="XuekejingsaiResult">
+        <include refid="selectXuekejingsaiVo"/>
+        <where>
+            <include refid="scopeAndBelong"></include>
+            <if test="leixing != null  and leixing != ''">and leixing = #{leixing}</if>
+            <if test="jibie != null  and jibie != ''">and jibie = #{jibie}</if>
+            <if test="jingsaimingcheng != null  and jingsaimingcheng != ''">and jingsaimingcheng like concat('%',
+                #{jingsaimingcheng}, '%')
+            </if>
+            <if test="jiangxiangmingcheng != null  and jiangxiangmingcheng != ''">and jiangxiangmingcheng =
+                #{jiangxiangmingcheng}
+            </if>
+            <if test="banjiangdanwei != null  and banjiangdanwei != ''">and banjiangdanwei like concat('%',
+                #{banjiangdanwei}, '%')
+            </if>
+            <if test="params.beginRiqi != null and params.beginRiqi != '' and params.endRiqi != null and params.endRiqi != ''">
+                and riqi between #{params.beginRiqi} and #{params.endRiqi}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectXuekejingsaiById" parameterType="Long" resultMap="XuekejingsaiResult">
+        <include refid="selectXuekejingsaiVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertXuekejingsai" parameterType="Xuekejingsai" useGeneratedKeys="true" keyProperty="id">
+        insert into xuekejingsai
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="leixing != null and leixing != ''">leixing,</if>
+            <if test="jibie != null and jibie != ''">jibie,</if>
+            <if test="jingsaimingcheng != null and jingsaimingcheng != ''">jingsaimingcheng,</if>
+            <if test="jiangxiangmingcheng != null and jiangxiangmingcheng != ''">jiangxiangmingcheng,</if>
+            <if test="banjiangdanwei != null and banjiangdanwei != ''">banjiangdanwei,</if>
+            <if test="riqi != null">riqi,</if>
+            <if test="beizhu != null">beizhu,</if>
+            <if test="fujian != null">fujian,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="belongsTech != null">belongs_tech,</if>
+            <if test="belongsStu != null">belongs_stu,</if>
+            <if test="checkFlag != null">check_flag,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="leixing != null and leixing != ''">#{leixing},</if>
+            <if test="jibie != null and jibie != ''">#{jibie},</if>
+            <if test="jingsaimingcheng != null and jingsaimingcheng != ''">#{jingsaimingcheng},</if>
+            <if test="jiangxiangmingcheng != null and jiangxiangmingcheng != ''">#{jiangxiangmingcheng},</if>
+            <if test="banjiangdanwei != null and banjiangdanwei != ''">#{banjiangdanwei},</if>
+            <if test="riqi != null">#{riqi},</if>
+            <if test="beizhu != null">#{beizhu},</if>
+            <if test="fujian != null">#{fujian},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="belongsTech != null">#{belongsTech},</if>
+            <if test="belongsStu != null">#{belongsStu},</if>
+            <if test="checkFlag != null">#{checkFlag},</if>
+        </trim>
+    </insert>
+
+    <update id="updateXuekejingsai" parameterType="Xuekejingsai">
+        update xuekejingsai
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="leixing != null and leixing != ''">leixing = #{leixing},</if>
+            <if test="jibie != null and jibie != ''">jibie = #{jibie},</if>
+            <if test="jingsaimingcheng != null and jingsaimingcheng != ''">jingsaimingcheng = #{jingsaimingcheng},</if>
+            <if test="jiangxiangmingcheng != null and jiangxiangmingcheng != ''">jiangxiangmingcheng =
+                #{jiangxiangmingcheng},
+            </if>
+            <if test="banjiangdanwei != null and banjiangdanwei != ''">banjiangdanwei = #{banjiangdanwei},</if>
+            <if test="riqi != null">riqi = #{riqi},</if>
+            <if test="beizhu != null">beizhu = #{beizhu},</if>
+            <if test="fujian != null">fujian = #{fujian},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="belongsTech != null">belongs_tech = #{belongsTech},</if>
+            <if test="belongsStu != null">belongs_stu = #{belongsStu},</if>
+            <if test="checkFlag != null">check_flag = #{checkFlag},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteXuekejingsaiById" parameterType="Long">
+        delete
+        from xuekejingsai
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteXuekejingsaiByIds" parameterType="String">
+        delete from xuekejingsai where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <update id="checkXuekejingsaiById">
+        update xuekejingsai set check_flag = #{checkFlag} where id = #{id}
+    </update>
+
+    <update id="checkXuekejingsaiByIds">
+        update xuekejingsai set check_flag = #{checkFlag} where id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

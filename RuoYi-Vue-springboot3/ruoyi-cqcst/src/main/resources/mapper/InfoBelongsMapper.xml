@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cqcst.mapper.InfoBelongsMapper">
+
+    <resultMap type="InfoBelong" id="InfoBelongResult">
+        <result property="tablename"    column="tablename"    />
+        <result property="infoId"    column="info_id"    />
+        <result property="userid"    column="user_id"    />
+        <result property="username"    column="username"    />
+        <result property="name"    column="name"    />
+        <result property="college"    column="college"    />
+        <result property="department"    column="department"    />
+        <result property="major"    column="major"    />
+        <result property="clazz"    column="clazz"    />
+        <result property="sort"    column="sort"    />
+    </resultMap>
+
+
+    <delete id="deleteInfoBelongsByInfoIds">
+        delete from info_belongs
+        where tablename = #{tableName}
+        and info_id in
+        <foreach item="infoId" collection="infoIds" open="(" separator="," close=")">
+            #{infoId}
+        </foreach>
+    </delete>
+
+    <!-- 单个删除（已修正：多参数 + tableName）-->
+    <delete id="deleteInfoBelongsByInfoId">
+        delete
+        from info_belongs
+        where tablename = #{tableName}
+          and info_id = #{infoId}
+    </delete>
+
+    <!-- 批量插入（保持不变，正常）-->
+    <insert id="batchInfoBelongs">
+        insert into info_belongs( tablename, info_id, dept_id, user_id, username, name, college, department, major, clazz, sort) values
+        <foreach item="item" index="index" collection="list" separator=",">
+            ( #{item.tablename}, #{item.infoId}, #{item.deptId}, #{item.userId}, #{item.username}, #{item.name}, #{item.college}, #{item.department}, #{item.major}, #{item.clazz}, #{item.sort})
+        </foreach>
+    </insert>
+
+</mapper>

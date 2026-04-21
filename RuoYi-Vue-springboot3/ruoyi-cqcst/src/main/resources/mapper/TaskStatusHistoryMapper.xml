@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cqcst.mapper.TaskStatusHistoryMapper">
+    
+    <resultMap type="com.ruoyi.cqcst.domain.TaskStatusHistory" id="TaskStatusHistoryResult">
+        <result property="historyId"    column="history_id"    />
+        <result property="taskId"    column="task_id"    />
+        <result property="oldStatus"    column="old_status"    />
+        <result property="newStatus"    column="new_status"    />
+        <result property="operatorId"    column="operator_id"    />
+        <result property="operateTime"    column="operate_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectTaskStatusHistoryVo">
+        select history_id, task_id, old_status, new_status, operator_id, operate_time, remark
+        from task_status_history
+    </sql>
+
+    <select id="selectTaskStatusHistoryByTaskId" parameterType="java.lang.Long" resultMap="TaskStatusHistoryResult">
+        <include refid="selectTaskStatusHistoryVo"/>
+        where task_id = #{taskId}
+        order by operate_time desc
+    </select>
+
+    <insert id="insertTaskStatusHistory" parameterType="com.ruoyi.cqcst.domain.TaskStatusHistory" useGeneratedKeys="true" keyProperty="historyId">
+        insert into task_status_history
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="taskId != null">task_id,</if>
+            <if test="oldStatus != null">old_status,</if>
+            <if test="newStatus != null">new_status,</if>
+            <if test="operatorId != null">operator_id,</if>
+            <if test="operateTime != null">operate_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="taskId != null">#{taskId},</if>
+            <if test="oldStatus != null">#{oldStatus},</if>
+            <if test="newStatus != null">#{newStatus},</if>
+            <if test="operatorId != null">#{operatorId},</if>
+            <if test="operateTime != null">#{operateTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+</mapper>

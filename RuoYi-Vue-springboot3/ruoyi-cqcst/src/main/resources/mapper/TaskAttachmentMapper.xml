@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cqcst.mapper.TaskAttachmentMapper">
+    
+    <resultMap type="com.ruoyi.cqcst.domain.TaskAttachment" id="TaskAttachmentResult">
+        <result property="attachmentId"    column="attachment_id"    />
+        <result property="submissionId"    column="submission_id"    />
+        <result property="fileName"    column="file_name"    />
+        <result property="filePath"    column="file_path"    />
+        <result property="fileSize"    column="file_size"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectTaskAttachmentVo">
+        select attachment_id, submission_id, file_name, file_path, file_size, create_time
+        from task_attachment
+    </sql>
+
+    <select id="selectTaskAttachmentsBySubmissionId" parameterType="java.lang.Long" resultMap="TaskAttachmentResult">
+        <include refid="selectTaskAttachmentVo"/>
+        where submission_id = #{submissionId}
+    </select>
+
+    <insert id="insertTaskAttachment" parameterType="com.ruoyi.cqcst.domain.TaskAttachment" useGeneratedKeys="true" keyProperty="attachmentId">
+        insert into task_attachment
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="submissionId != null">submission_id,</if>
+            <if test="fileName != null">file_name,</if>
+            <if test="filePath != null">file_path,</if>
+            <if test="fileSize != null">file_size,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="submissionId != null">#{submissionId},</if>
+            <if test="fileName != null">#{fileName},</if>
+            <if test="filePath != null">#{filePath},</if>
+            <if test="fileSize != null">#{fileSize},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <insert id="batchInsertTaskAttachments" parameterType="java.util.List">
+        insert into task_attachment (submission_id, file_name, file_path, file_size, create_time)
+        values
+        <foreach item="item" collection="list" separator=",">
+            (#{item.submissionId}, #{item.fileName}, #{item.filePath}, #{item.fileSize}, #{item.createTime})
+        </foreach>
+    </insert>
+
+    <delete id="deleteTaskAttachmentsBySubmissionId" parameterType="java.lang.Long">
+        delete from task_attachment where submission_id = #{submissionId}
+    </delete>
+</mapper>

@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cqcst.mapper.JiaocaiMapper">
+    
+    <resultMap type="Jiaocai" id="JiaocaiResult">
+        <result property="id"    column="id"    />
+        <result property="mingcheng"    column="mingcheng"    />
+        <result property="chubanshe"    column="chubanshe"    />
+        <result property="isbn"    column="isbn"    />
+        <result property="riqi"    column="riqi"    />
+        <result property="zhubian"    column="zhubian"    />
+        <result property="fuzhubian"    column="fuzhubian"    />
+        <result property="beizhu"    column="beizhu"    />
+        <result property="fujian"    column="fujian"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="belongs"    column="belongs"    />
+        <result property="checkFlag"    column="check_flag"    />
+    </resultMap>
+
+    <sql id="selectJiaocaiVo">
+        select * from jiaocai
+    </sql>
+
+    <sql id="scopeAndBelong">
+        AND EXISTS (
+        SELECT 1 FROM info_belongs b
+        WHERE b.info_id = jiaocai.id
+        AND b.tablename = 'jiaocai'
+        ${params.infoBelongScope}
+        <if test="params.deptId != null">
+            AND b.dept_id IN (SELECT dept_id FROM sys_dept WHERE dept_id = #{params.deptId} OR
+            FIND_IN_SET(#{params.deptId}, ancestors))
+        </if>
+        <if test="params.clazz != null">AND b.clazz LIKE concat('%', #{params.clazz},'%')</if>
+        <if test="params.name != null">AND b.name LIKE concat('%', #{params.name})</if>
+
+        <if test="params.sortFlag=='等于' and params.sort!=null">AND b.sort = #{params.sort}</if>
+        <if test="params.sortFlag=='小于' and params.sort!=null">AND b.sort &lt; #{params.sort}</if>
+        <if test="params.sortFlag=='大于' and params.sort!=null">AND b.sort &gt; #{params.sort}</if>
+        LIMIT 1
+        )
+    </sql>
+    <select id="selectJiaocaiList" parameterType="Jiaocai" resultMap="JiaocaiResult">
+        <include refid="selectJiaocaiVo"/>
+        <where>
+            <include refid="scopeAndBelong"></include>
+            <if test="mingcheng != null  and mingcheng != ''">and mingcheng like concat('%', #{mingcheng}, '%')</if>
+            <if test="chubanshe != null  and chubanshe != ''">and chubanshe like concat('%', #{chubanshe}, '%')</if>
+            <if test="params.beginRiqi != null and params.beginRiqi != '' and params.endRiqi != null and params.endRiqi != ''">
+                and riqi between #{params.beginRiqi} and #{params.endRiqi}
+            </if>
+            <if test="params.name != null and params.name != ''">and JSON_UNQUOTE(JSON_EXTRACT(belongs, '$[*].name'))
+                LIKE concat('%', #{params.name}, '%')
+            </if>
+        </where>
+    </select>
+    
+    <select id="selectJiaocaiById" parameterType="Long" resultMap="JiaocaiResult">
+        <include refid="selectJiaocaiVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertJiaocai" parameterType="Jiaocai" useGeneratedKeys="true" keyProperty="id">
+        insert into jiaocai
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="mingcheng != null">mingcheng,</if>
+            <if test="chubanshe != null">chubanshe,</if>
+            <if test="isbn != null">isbn,</if>
+            <if test="riqi != null">riqi,</if>
+            <if test="zhubian != null">zhubian,</if>
+            <if test="fuzhubian != null">fuzhubian,</if>
+            <if test="beizhu != null">beizhu,</if>
+            <if test="fujian != null">fujian,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="belongs != null">belongs,</if>
+            <if test="checkFlag != null">check_flag,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="mingcheng != null">#{mingcheng},</if>
+            <if test="chubanshe != null">#{chubanshe},</if>
+            <if test="isbn != null">#{isbn},</if>
+            <if test="riqi != null">#{riqi},</if>
+            <if test="zhubian != null">#{zhubian},</if>
+            <if test="fuzhubian != null">#{fuzhubian},</if>
+            <if test="beizhu != null">#{beizhu},</if>
+            <if test="fujian != null">#{fujian},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="belongs != null">#{belongs},</if>
+            <if test="checkFlag != null">#{checkFlag},</if>
+         </trim>
+    </insert>
+
+    <update id="updateJiaocai" parameterType="Jiaocai">
+        update jiaocai
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="mingcheng != null">mingcheng = #{mingcheng},</if>
+            <if test="chubanshe != null">chubanshe = #{chubanshe},</if>
+            <if test="isbn != null">isbn = #{isbn},</if>
+            <if test="riqi != null">riqi = #{riqi},</if>
+            <if test="zhubian != null">zhubian = #{zhubian},</if>
+            <if test="fuzhubian != null">fuzhubian = #{fuzhubian},</if>
+            <if test="beizhu != null">beizhu = #{beizhu},</if>
+            <if test="fujian != null">fujian = #{fujian},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="belongs != null">belongs = #{belongs},</if>
+            <if test="checkFlag != null">check_flag = #{checkFlag},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteJiaocaiById" parameterType="Long">
+        delete from jiaocai where id = #{id}
+    </delete>
+
+    <delete id="deleteJiaocaiByIds" parameterType="String">
+        delete from jiaocai where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <update id="checkJiaocaiById">
+        update jiaocai set check_flag = #{checkFlag} where id = #{id}
+    </update>
+
+    <update id="checkJiaocaiByIds">
+        update jiaocai set check_flag = #{checkFlag} where id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

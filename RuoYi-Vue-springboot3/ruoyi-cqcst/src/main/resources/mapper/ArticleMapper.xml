@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cqcst.mapper.ArticleMapper">
+    
+    <resultMap type="Article" id="ArticleResult">
+        <result property="articleId"    column="article_id"    />
+        <result property="title"    column="title"    />
+        <result property="content"    column="content"    />
+        <result property="summary"    column="summary"    />
+        <result property="categoryId"    column="category_id"    />
+        <result property="categoryName"    column="category_name"    />
+        <result property="coverImg"    column="cover_img"    />
+        <result property="author"    column="author"    />
+        <result property="source"    column="source"    />
+        <result property="status"    column="status"    />
+        <result property="viewCount"    column="view_count"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="deptCount"    column="dept_count"    />
+        <result property="userCount"    column="user_count"    />
+        <result property="deptNames"    column="dept_names"    />
+        <result property="userNames"    column="user_names"    />
+    </resultMap>
+
+    <sql id="selectArticleVo">
+        select a.*,
+               (select count(*) from article_scope s where s.article_id = a.article_id and s.scope_type = 'd') as dept_count,
+               (select count(*) from article_scope s where s.article_id = a.article_id and s.scope_type = 'u') as user_count,
+               (select group_concat(sd.dept_name) from article_scope s join sys_dept sd on s.scope_id = sd.dept_id where s.article_id = a.article_id and s.scope_type = 'd') as dept_names,
+               (select group_concat(su.nick_name) from article_scope s join sys_user su on s.scope_id = su.user_id where s.article_id = a.article_id and s.scope_type = 'u') as user_names
+        from article a
+    </sql>
+    
+    <!-- 权限验证SQL片段 -->
+    <sql id="articleScopeCheck">
+        <if test="userId != null">
+            and (
+                -- 作者自己的文章
+                a.user_id = #{userId}
+                or
+                -- 无权限限制的文章
+                not exists (
+                    select 1 from article_scope s where s.article_id = a.article_id
+                )
+                or
+                -- 匹配部门或用户权限
+                exists (
+                    select 1 from article_scope s
+                    where s.article_id = a.article_id
+                    and (
+                        -- 匹配用户权限
+                        (s.scope_type = 'u' and s.scope_id = #{userId})
+                        or
+                        -- 匹配部门权限（包括子部门）
+                        (s.scope_type = 'd' and exists (
+                            select 1 from sys_user u
+                            join sys_dept d on d.dept_id = u.dept_id
+                            where u.user_id = #{userId}
+                            and (
+                                d.dept_id = s.scope_id
+                                or d.ancestors like concat('%', s.scope_id, '%')
+                            )
+                        ))
+                    )
+                )
+            )
+        </if>
+    </sql>
+
+    <select id="selectArticleList" parameterType="Article" resultMap="ArticleResult">
+        <include refid="selectArticleVo"/>
+        <where>
+            <if test="title != null  and title != ''">and title like concat('%', #{title}, '%')</if>
+            <if test="categoryName != null  and categoryName != ''">and category_name like concat('%', #{categoryName}, '%')</if>
+            <if test="author != null  and author != ''">and author like concat('%', #{author}, '%')</if>
+            <if test="source != null  and source != ''">and source like concat('%', #{source}, '%')</if>
+            <if test="status != null  and status != ''">and status = #{status}</if>
+            <if test="params != null and params.startCreateTime != null">and create_time &gt;= #{params.startCreateTime}</if>
+            <if test="params != null and params.endCreateTime != null">and create_time &lt;= date_add(#{params.endCreateTime}, interval 1 day)</if>
+            <include refid="articleScopeCheck"/>
+        </where>
+    </select>
+    
+    <select id="selectArticleByArticleId" parameterType="map" resultMap="ArticleResult">
+        <include refid="selectArticleVo"/>
+        where article_id = #{articleId}
+        <include refid="articleScopeCheck"/>
+    </select>
+
+    <insert id="insertArticle" parameterType="Article" useGeneratedKeys="true" keyProperty="articleId">
+        insert into article
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="title != null and title != ''">title,</if>
+            <if test="content != null">content,</if>
+            <if test="summary != null">summary,</if>
+            <if test="categoryId != null">category_id,</if>
+            <if test="categoryName != null">category_name,</if>
+            <if test="coverImg != null">cover_img,</if>
+            <if test="author != null">author,</if>
+            <if test="source != null">source,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="viewCount != null">view_count,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="content != null">#{content},</if>
+            <if test="summary != null">#{summary},</if>
+            <if test="categoryId != null">#{categoryId},</if>
+            <if test="categoryName != null">#{categoryName},</if>
+            <if test="coverImg != null">#{coverImg},</if>
+            <if test="author != null">#{author},</if>
+            <if test="source != null">#{source},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="viewCount != null">#{viewCount},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+          </trim>
+    </insert>
+
+    <update id="updateArticle" parameterType="Article">
+        update article
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="summary != null">summary = #{summary},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="categoryName != null">category_name = #{categoryName},</if>
+            <if test="coverImg != null">cover_img = #{coverImg},</if>
+            <if test="author != null">author = #{author},</if>
+            <if test="source != null">source = #{source},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="viewCount != null">view_count = #{viewCount},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where article_id = #{articleId}
+    </update>
+
+    <delete id="deleteArticleByArticleId" parameterType="Long">
+        delete from article where article_id = #{articleId}
+    </delete>
+
+    <delete id="deleteArticleByArticleIds" parameterType="String">
+        delete from article where article_id in 
+        <foreach item="articleId" collection="array" open="(" separator="," close=")">
+            #{articleId}
+        </foreach>
+    </delete>
+    
+    <!-- 插入文章部门权限 -->
+    <insert id="insertArticleDeptScope" parameterType="Article">
+        insert into article_scope (article_id, scope_type, scope_id)
+        select #{articleId}, 'd', deptId from (
+            <foreach item="deptId" collection="deptIds" separator="union all">
+                select #{deptId} as deptId
+            </foreach>
+        ) t
+    </insert>
+    
+    <!-- 插入文章用户权限 -->
+    <insert id="insertArticleUserScope" parameterType="Article">
+        insert into article_scope (article_id, scope_type, scope_id)
+        select #{articleId}, 'u', userId from (
+            <foreach item="userId" collection="userIds" separator="union all">
+                select #{userId} as userId
+            </foreach>
+        ) t
+    </insert>
+    
+    <!-- 删除文章权限 -->
+    <delete id="deleteArticleScopeByArticleId" parameterType="Long">
+        delete from article_scope where article_id = #{articleId}
+    </delete>
+    
+    <!-- 查询用户可查看的文章列表 -->
+    <select id="selectArticleListByUser" parameterType="Article" resultMap="ArticleResult">
+        <include refid="selectArticleVo"/>
+        <where>
+            <if test="title != null  and title != ''">and title like concat('%', #{title}, '%')</if>
+            <if test="categoryName != null  and categoryName != ''">and category_name like concat('%', #{categoryName}, '%')</if>
+            <if test="author != null  and author != ''">and author like concat('%', #{author}, '%')</if>
+            <if test="source != null  and source != ''">and source like concat('%', #{source}, '%')</if>
+            <if test="status != null  and status != ''">and status = #{status}</if>
+            <if test="params != null and params.startCreateTime != null">and create_time &gt;= #{params.startCreateTime}</if>
+            <if test="params != null and params.endCreateTime != null">and create_time &lt;= date_add(#{params.endCreateTime}, interval 1 day)</if>
+            <include refid="articleScopeCheck"/>
+        </where>
+    </select>
+    
+    <!-- 查询文章部门权限 -->
+    <select id="selectArticleDeptIds" parameterType="Long" resultType="Long">
+        select scope_id from article_scope where article_id = #{articleId} and scope_type = 'd'
+    </select>
+    
+    <!-- 查询文章用户权限 -->
+    <select id="selectArticleUserIds" parameterType="Long" resultType="Long">
+        select scope_id from article_scope where article_id = #{articleId} and scope_type = 'u'
+    </select>
+</mapper>

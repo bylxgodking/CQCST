@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cqcst.mapper.TaskFormConfigMapper">
+    
+    <resultMap type="com.ruoyi.cqcst.domain.TaskFormConfig" id="TaskFormConfigResult">
+        <result property="configId"    column="config_id"    />
+        <result property="taskId"    column="task_id"    />
+        <result property="formConfig"    column="form_config"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectTaskFormConfigVo">
+        select config_id, task_id, form_config, create_time, update_time
+        from task_form_config
+    </sql>
+
+    <select id="selectTaskFormConfigByTaskId" parameterType="java.lang.Long" resultMap="TaskFormConfigResult">
+        <include refid="selectTaskFormConfigVo"/>
+        where task_id = #{taskId}
+    </select>
+
+    <insert id="insertTaskFormConfig" parameterType="com.ruoyi.cqcst.domain.TaskFormConfig" useGeneratedKeys="true" keyProperty="configId">
+        insert into task_form_config
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="taskId != null">task_id,</if>
+            <if test="formConfig != null">form_config,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="taskId != null">#{taskId},</if>
+            <if test="formConfig != null">#{formConfig},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateTaskFormConfig" parameterType="com.ruoyi.cqcst.domain.TaskFormConfig">
+        update task_form_config
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="formConfig != null">form_config = #{formConfig},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where task_id = #{taskId}
+    </update>
+
+    <delete id="deleteTaskFormConfigByTaskId" parameterType="java.lang.Long">
+        delete from task_form_config where task_id = #{taskId}
+    </delete>
+</mapper>

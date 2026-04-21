@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cqcst.mapper.StudentMapper">
+
+    <resultMap type="StudentDetail" id="StudentDetailResult">
+        <id     property="id"        column="id"/>
+        <result property="userId"    column="user_id"/>
+        <result property="clazz"     column="clazz"/>
+        <result property="idCard"    column="id_card"/>
+        <result property="qq"        column="qq"/>
+        <result property="createBy"  column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy"  column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="userName"  column="user_name"/>
+        <result property="nickName"  column="nick_name"/>
+        <result property="phonenumber" column="phonenumber"/>
+        <result property="sex"       column="sex"/>
+        <result property="deptId"    column="dept_id"/>
+        <result property="deptName"  column="dept_name"/>
+        <result property="deptNames" column="dept_names"/>
+        <result property="note" column="note"/>
+    </resultMap>
+
+    <resultMap type="Student" id="StudentResult">
+        <id     property="id"        column="id"/>
+        <result property="userId"    column="user_id"/>
+        <result property="clazz"     column="clazz"/>
+        <result property="idCard"    column="id_card"/>
+        <result property="qq"        column="qq"/>
+        <result property="note" column="note"/>
+    </resultMap>
+
+    <sql id="selectStudentVo">
+        select
+            student.id,
+            student.user_id,
+            student.clazz,
+            student.id_card,
+            student.qq,
+            sys_user.create_by,
+            sys_user.create_time,
+            sys_user.update_by,
+            sys_user.update_time,
+            sys_user.user_name,
+            sys_user.nick_name,
+            sys_user.phonenumber,
+            sys_user.sex,
+            sys_user.avatar,
+            sys_dept.dept_id,
+            sys_dept.dept_name,
+            sys_dept.dept_names
+        from student
+            join sys_user on student.user_id = sys_user.user_id
+            join sys_dept on sys_user.dept_id = sys_dept.dept_id
+    </sql>
+
+    <select id="selectStudentList" parameterType="StudentDetail" resultMap="StudentDetailResult">
+        <include refid="selectStudentVo"/>
+        <where>
+            <if test="deptId != null"> and (sys_dept.dept_id = #{deptId} OR sys_dept.ancestors LIKE CONCAT('%', #{deptId}, '%'))</if>
+            <if test="clazz != null  and clazz != ''"> and student.clazz like concat('%', #{clazz}, '%')</if>
+            <if test="nickName != null  and nickName != ''"> and sys_user.nick_name like concat('%', #{nickName}, '%')</if>
+            <if test="userName != null  and userName != ''"> and sys_user.user_name like concat('%', #{userName}, '%')</if>
+            ${params.dataScope}
+        </where>
+
+    </select>
+
+    <select id="selectStudentById" parameterType="Long" resultMap="StudentResult">
+        <include refid="selectStudentVo"/>
+        where student.id = #{id}
+    </select>
+
+    <select id="selectStudentByUserId" parameterType="Long" resultMap="StudentResult">
+        select * from student  where user_id = #{userId}
+    </select>
+
+    <select id="selectStudentByNameOrUsername" parameterType="String" resultType="UserVo">
+        select student.user_id     as userId,
+               sys_user.user_name  as username,
+               sys_user.nick_name  as name,
+               sys_dept.dept_id    as deptId,
+               sys_dept.dept_names as deptNames,
+               student.clazz       as clazz
+        from student
+                 join sys_user on student.user_id = sys_user.user_id
+                 join sys_dept on sys_user.dept_id = sys_dept.dept_id
+        where sys_user.nick_name = #{nameOrUsername}
+           or sys_user.user_name = #{nameOrUsername}
+    </select>
+
+    <insert id="insertStudent" parameterType="Student" useGeneratedKeys="true" keyProperty="id">
+        insert into student
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="clazz != null">clazz,</if>
+            <if test="idCard != null">id_card,</if>
+            <if test="qq != null">qq,</if>
+            <if test="note != null">note</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="clazz != null">#{clazz},</if>
+            <if test="idCard != null">#{idCard},</if>
+            <if test="qq != null">#{qq},</if>
+            <if test="note != null">#{note}</if>
+        </trim>
+    </insert>
+
+    <update id="updateStudent" parameterType="Student">
+        update student
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="clazz != null and clazz != ''">clazz = #{clazz},</if>
+            <if test="idCard != null">id_card = #{idCard},</if>
+            <if test="qq != null">qq = #{qq},</if>
+            <if test="note != null">note = #{note},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteStudentById" parameterType="Long">
+        delete from student where id = #{id}
+    </delete>
+
+    <delete id="deleteStudentByIds" parameterType="String">
+        delete from student where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+
+    <!-- 按系部统计 -->
+    <select id="countByDepartment" resultType="java.util.Map">
+        select
+        substring_index(substring_index(sys_dept.dept_names, ',', 3), ',', -1) as name,
+        count(*) as value
+        from student
+        join sys_user on student.user_id = sys_user.user_id
+        join sys_dept on sys_user.dept_id = sys_dept.dept_id
+        <where>
+            ${params.dataScope}
+            <if test="deptId != null">
+                and (sys_dept.dept_id = #{deptId} or sys_dept.ancestors like concat('%', #{deptId}, '%'))
+            </if>
+            <if test="clazz != null and clazz != ''">
+                and student.clazz like concat(#{clazz}, '%')
+            </if>
+        </where>
+        group by name
+    </select>
+
+    <!-- 按专业统计 -->
+    <select id="countByMajor" resultType="java.util.Map">
+        select
+        sys_dept.dept_name as name,
+        count(*) as value
+        from student
+        join sys_user on student.user_id = sys_user.user_id
+        join sys_dept on sys_user.dept_id = sys_dept.dept_id
+        <where>
+            ${params.dataScope}
+            <if test="deptId != null">
+                and (sys_dept.dept_id = #{deptId} or sys_dept.ancestors like concat('%', #{deptId}, '%'))
+            </if>
+            <if test="clazz != null and clazz != ''">
+                and student.clazz like concat(#{clazz}, '%')
+            </if>
+        </where>
+        group by sys_dept.dept_name
+    </select>
+
+    <!-- 按年级统计 -->
+    <select id="countByGrade" resultType="java.util.Map">
+        select
+        substring(student.clazz, 1, 2) as name,
+        count(*) as value
+        from student
+        join sys_user on student.user_id = sys_user.user_id
+        join sys_dept on sys_user.dept_id = sys_dept.dept_id
+        <where>
+            student.clazz is not null
+            ${params.dataScope}
+            <if test="deptId != null">
+                and (sys_dept.dept_id = #{deptId} or sys_dept.ancestors like concat('%', #{deptId}, '%'))
+            </if>
+            <if test="clazz != null and clazz != ''">
+                and student.clazz like concat(#{clazz}, '%')
+            </if>
+        </where>
+        group by name
+        order by name asc
+    </select>
+</mapper>
